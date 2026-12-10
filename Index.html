@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hackers AI - Image Generator</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: #070d14;
+      color: #e2f1f8;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .header {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #00ff9d;
+      border-radius: 8px;
+      padding: 10px 14px;
+      box-sizing: border-box;
+      margin-bottom: 16px;
+      background: #0b1622;
+    }
+    .title {
+      color: #00ff9d;
+      font-weight: bold;
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+    .status {
+      font-size: 12px;
+      color: #00e5ff;
+    }
+    .preview-box {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 1 / 1;
+      border: 1px dashed #00e5ff;
+      border-radius: 10px;
+      background: #0b1622;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    #placeholder {
+      color: #6b8ba4;
+      text-align: center;
+      padding: 20px;
+    }
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #00ff9d;
+      background: #0b1622;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      box-sizing: border-box;
+      outline: none;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      background: #00ff9d;
+      color: #070d14;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #2c4a3e;
+      color: #88a096;
+    }
+    .download-btn {
+      background: #00e5ff;
+      display: none;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px;
+      border-radius: 8px;
+      color: #070d14;
+      font-weight: bold;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <span class="title">HACKERS AI</span>
+    <span class="status">v1.0 // ONLINE</span>
+  </div>
+
+  <div class="preview-box">
+    <div id="placeholder">ENTER PROMPT BELOW<br>TO GENERATE AI IMAGE</div>
+    <img id="resultImg" alt="Generated AI Art" />
+  </div>
+
+  <div class="controls">
+    <input type="text" id="promptInput" placeholder="e.g., Cybernetic neon samurai city..." />
+    <button id="genBtn" onclick="generateImage()">GENERATE IMAGE</button>
+    <a id="downloadLink" class="download-btn" target="_blank" download="hackers-ai.jpg">OPEN / SAVE IMAGE</a>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    function generateImage() {
+      const prompt = document.getElementById('promptInput').value.trim();
+      if (!prompt) {
+        alert('Please enter a prompt first.');
+        return;
+      }
+
+      const btn = document.getElementById('genBtn');
+      const placeholder = document.getElementById('placeholder');
+      const img = document.getElementById('resultImg');
+      const downloadLink = document.getElementById('downloadLink');
+
+      btn.disabled = true;
+      btn.textContent = 'PROCESSING NEURAL NODES...';
+      placeholder.style.display = 'block';
+      placeholder.innerHTML = 'GENERATING AI IMAGE...<br>PLEASE WAIT';
+      img.style.display = 'none';
+      downloadLink.style.display = 'none';
+
+      const seed = Math.floor(Math.random() * 1000000);
+      const imageUrl = `https://pollinations.ai{encodeURIComponent(prompt)}?width=1024&height=1024&seed=${seed}&nologo=true`;
+
+      img.onload = function () {
+        placeholder.style.display = 'none';
+        img.style.display = 'block';
+        downloadLink.href = imageUrl;
+        downloadLink.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'GENERATE IMAGE';
+      };
+
+      img.onerror = function () {
+        placeholder.innerHTML = 'GENERATION FAILED.<br>TRY ANOTHER PROMPT.';
+        btn.disabled = false;
+        btn.textContent = 'GENERATE IMAGE';
+      };
+
+      img.src = imageUrl;
+    }
+  </script>
+</body>
+</html>
